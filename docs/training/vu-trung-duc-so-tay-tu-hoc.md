@@ -1,5 +1,19 @@
 # Sổ tay tự học phiếu thu, công nợ và báo cáo — Vũ Trung Đức
 
+## Cách học và trình bày
+
+Học theo vòng **nói nghiệp vụ → thao tác màn hình → chỉ ra code → trình diễn một thay đổi nhỏ**. Mỗi buổi chọn một quy tắc trong sổ tay, tự giải thích bằng lời trước rồi mới mở mã nguồn. Khi báo cáo, nói điều mình đã kiểm chứng; nếu chưa biết, chỉ rõ dữ liệu hoặc đoạn code cần kiểm tra tiếp.
+
+### Lộ trình tự học
+
+1. Tự tính một dòng công nợ bằng tay trước khi mở báo cáo.
+2. Mở chứng từ nguồn và báo cáo chi tiết, đối chiếu ngày, đối tượng, số tiền.
+3. Lần màn hình → API → service → PDF/Excel theo mục 9.
+4. Thực hành đổi màu một dòng công nợ theo bài code cuối sổ tay.
+5. Tự thuyết trình 5 phút, phân biệt số dư đầu kỳ, phát sinh và đã thu/đã trả.
+
+**Quy tắc an toàn khi demo:** chỉ sửa giao diện trên nhánh/môi trường phát triển; số liệu demo phải truy ngược được về chuyến hoặc chứng từ.
+
 ## 0. Đích đến
 
 Đức cần tạo được chứng từ đúng, tự tính được công nợ khách hàng/chủ xe/thuê lái, kiểm tra sổ chi tiết và xuất PDF hoặc Excel. Mọi số liệu công nợ phải lần được về chuyến hoàn tất hoặc chứng từ có ngày ghi nhận cụ thể.
@@ -105,3 +119,48 @@ Các báo cáo phải kiểm tra: xe công nhân, xe du lịch, công nợ tổn
 | PDF | `RestoredReportController.php`, `resources/views/reports/pdf.blade.php` |
 
 Thứ tự truy vết: bộ lọc báo cáo → dòng tổng hợp → dòng chi tiết → chuyến/chứng từ nguồn. Không sửa số dư báo cáo bằng tay.
+
+## 10. Bài code giao diện: đánh dấu số dư cần chú ý
+
+Frontend dùng Vue 3, TypeScript và Tailwind CSS. `class` gắn kiểu cố định; `:class` chọn lớp theo điều kiện; `{{ }}` hiển thị dữ liệu; `@click` nhận thao tác. Bài tập chỉ làm nổi bật dòng đang xem, không sửa công thức công nợ.
+
+Mở `HALINHTRAVEL-CLIENT/src/modules/reports/ReportsPage.vue` và tìm bảng báo cáo công nợ. Thử mẫu rút gọn trong component thử nghiệm:
+
+```vue
+<template>
+  <div
+    class="flex items-center justify-between rounded-lg border p-4"
+    :class="isOverdue ? 'border-destructive/40 bg-destructive/10' : 'border-border bg-card'"
+  >
+    <div>
+      <p class="font-semibold text-foreground">Công nợ khách hàng</p>
+      <p class="text-sm text-muted-foreground">Số dư cuối kỳ</p>
+    </div>
+    <strong :class="isOverdue ? 'text-destructive' : 'text-primary'">
+      {{ isOverdue ? 'Quá hạn · 6.500.000 đ' : '6.500.000 đ' }}
+    </strong>
+    <button
+      class="rounded-md bg-primary px-3 py-2 text-primary-foreground"
+      @click="isOverdue = !isOverdue"
+    >
+      Đổi trạng thái mẫu
+    </button>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref } from 'vue'
+
+const isOverdue = ref(false)
+</script>
+```
+
+`isOverdue` là biến trạng thái; `:class` đổi màu chữ (`text-destructive`, `text-primary`) và nền (`bg-destructive/10`, `bg-card`); `@click` bật/tắt trạng thái trình diễn. Thử thêm `text-lg`, `font-bold`, `rounded-xl` hoặc đổi nền thành `bg-amber-100`. Khi gắn vào dữ liệu thật, điều kiện phải dựa vào trường/trạng thái do API trả về, không dựa vào một biến demo cố định.
+
+Cú pháp CSS tương ứng là `color: #1769c2; background-color: #e8f1fc; font-size: 14px;`. `color` đổi màu chữ, `background-color` đổi màu nền, `font-size` đổi cỡ chữ. Tailwind đóng gói các kiểu này thành lớp ngắn để tái sử dụng.
+
+### Lời dẫn 30 giây
+
+> “Số dư cuối kỳ bắt đầu từ nợ cũ, cộng phát sinh trong kỳ rồi trừ tiền đã thu hoặc đã trả. Muốn kiểm tra một con số, em mở chi tiết và lần từng dòng về chuyến hoàn tất hoặc chứng từ có ngày ghi nhận. Màu đỏ trong ví dụ chỉ minh họa trạng thái; không làm thay đổi phép tính.”
+
+Nếu kết quả không khớp, kiểm tra lần lượt khoảng ngày và số dư đầu kỳ, trạng thái/ngày hoàn tất, đối tượng thanh toán, rồi số tiền trên chứng từ.
