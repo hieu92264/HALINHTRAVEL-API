@@ -1,5 +1,19 @@
 # Sổ tay tự học điều hành xe chạy và lương lái xe — Nguyễn Mạnh Trường
 
+## Cách học và trình bày
+
+Học theo vòng **nói nghiệp vụ → thao tác màn hình → chỉ ra code → trình diễn một thay đổi nhỏ**. Mỗi buổi chọn một quy tắc trong sổ tay, tự giải thích bằng lời trước rồi mới mở mã nguồn. Khi báo cáo, nói điều mình đã kiểm chứng; nếu chưa biết, chỉ rõ dữ liệu hoặc đoạn code cần kiểm tra tiếp.
+
+### Lộ trình tự học
+
+1. Vẽ luồng chuyến xe → chấm công → kỳ lương bằng giấy.
+2. Tạo/hoàn tất một chuyến trong môi trường mẫu và ghi lại dữ liệu đầu vào, đầu ra.
+3. Lần giao diện → API → service → test theo mục 9.
+4. Thực hành đổi màu một nhãn trạng thái ở giao diện mẫu theo bài code cuối sổ tay.
+5. Tự thuyết trình 5 phút, không đọc nguyên văn tài liệu.
+
+**Quy tắc an toàn khi demo:** chỉ sửa giao diện trên nhánh/môi trường phát triển; không sửa số liệu chuyến hoặc kỳ lương để làm cho kết quả trông đúng.
+
 ## 0. Mục tiêu và phạm vi
 
 Trường cần có thể tạo, hoàn tất và đối soát một chuyến xe công nhân hoặc xe du lịch; sau đó lần số liệu tới chấm công và kỳ lương.
@@ -115,3 +129,45 @@ Ví dụ: trách nhiệm 1.000.000, công nhân 300.000, du lịch 600.000, tạ
 | Bản kỳ lương | migration `2026_11_04_000000_add_revisions_and_settlements_to_payrolls.php` |
 
 Khi debug, kiểm tra Network theo thứ tự: payload chuyến → bản ghi chuyến snapshot → attendance → payroll item. Không sửa trực tiếp số liệu trong bảng lương để che lỗi ở chuyến nguồn.
+
+## 10. Bài code giao diện: làm nổi bật trạng thái chuyến
+
+Frontend của dự án dùng Vue 3, TypeScript và Tailwind CSS. Trong `<template>`, `class` chứa các lớp giao diện; `:class` gắn lớp theo dữ liệu; `@click` lắng nghe thao tác. Mẫu dưới đây chỉ thay đổi cách trình bày, không đổi nghiệp vụ.
+
+Mở `HALINHTRAVEL-CLIENT/src/modules/vehicle-operations/` và chọn trang chi tiết chuyến phù hợp. Tìm nhãn trạng thái rồi thử mẫu rút gọn sau trong một component thử nghiệm:
+
+```vue
+<template>
+  <section class="rounded-xl border border-border bg-card p-5">
+    <h2 class="text-lg font-semibold text-foreground">Chuyến xe công nhân</h2>
+    <button
+      class="mt-3 rounded-md bg-primary px-3 py-2 text-primary-foreground"
+      @click="highlight = !highlight"
+    >
+      Đổi cách hiển thị trạng thái
+    </button>
+    <p
+      class="mt-3 rounded-md px-3 py-2 font-semibold"
+      :class="highlight ? 'bg-amber-100 text-amber-900' : 'bg-primary/10 text-primary'"
+    >
+      {{ highlight ? 'Đang chạy · cần theo dõi' : 'Đang chạy' }}
+    </p>
+  </section>
+</template>
+
+<script setup lang="ts">
+import { ref } from 'vue'
+
+const highlight = ref(false)
+</script>
+```
+
+`ref(false)` giữ trạng thái bật/tắt; `{{ ... }}` hiển thị nội dung; `:class` đổi màu nền và màu chữ khi bấm nút. Thử lần lượt `text-primary`/`text-destructive`, `bg-primary/10`/`bg-amber-100`, `text-sm`/`text-lg`, `rounded-md`/`rounded-full`. Trong màn hình thật, ưu tiên token chung như `bg-card`, `text-foreground`, `text-primary`, và màu trạng thái thống nhất của dự án.
+
+Cú pháp CSS tương ứng là `color: #1769c2; background-color: #e8f1fc; font-size: 14px;`. `color` đổi màu chữ, `background-color` đổi màu nền, `font-size` đổi cỡ chữ. Tailwind đóng gói các kiểu này thành lớp ngắn để tái sử dụng.
+
+### Lời dẫn 30 giây
+
+> “Em theo luồng từ chuyến hoàn tất đến chấm công rồi kỳ lương. Cước và lương được snapshot trên chuyến, nên bảng giá đổi sau đó không viết lại lịch sử. Phần em đang trình diễn chỉ đổi lớp Tailwind để nhấn mạnh trạng thái; nó không gửi API và không thay đổi số liệu.”
+
+Nếu bị hỏi mà chưa nhớ tên hàm, hãy mở Network hoặc tìm chuỗi trạng thái trong code, rồi lần từ màn hình tới service. Không đoán công thức lương.

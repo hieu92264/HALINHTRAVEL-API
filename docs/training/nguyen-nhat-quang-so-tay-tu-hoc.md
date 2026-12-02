@@ -1,5 +1,19 @@
 # Sổ tay tự học danh mục, thu chi và lợi nhuận xe — Nguyễn Nhật Quang
 
+## Cách học và trình bày
+
+Học theo vòng **nói nghiệp vụ → thao tác màn hình → chỉ ra code → trình diễn một thay đổi nhỏ**. Mỗi buổi chọn một quy tắc trong sổ tay, tự giải thích bằng lời trước rồi mới mở mã nguồn. Khi báo cáo, nói điều mình đã kiểm chứng; nếu chưa biết, chỉ rõ dữ liệu hoặc đoạn code cần kiểm tra tiếp.
+
+### Lộ trình tự học
+
+1. Vẽ luồng danh mục → chuyến/chứng từ → báo cáo lợi nhuận.
+2. Tạo một chứng từ mẫu trong môi trường phát triển, ghi lại nó tác động báo cáo nào.
+3. Lần giao diện → API → service → test theo mục 8.
+4. Thực hành đổi màu phần tóm tắt thu chi theo bài code cuối sổ tay.
+5. Tự thuyết trình 5 phút, giải thích được vì sao chứng từ đã trả khác với chi phí đã phát sinh.
+
+**Quy tắc an toàn khi demo:** chỉ sửa giao diện trên nhánh/môi trường phát triển; không chỉnh trực tiếp chứng từ hay số tổng hợp của báo cáo.
+
 ## 0. Mục tiêu
 
 Quang cần quản lý đúng danh mục nền, lập chứng từ thu/chi, hiểu sự khác nhau giữa chi phí chuyến và chứng từ thanh toán, rồi kiểm tra báo cáo lợi nhuận xe. Thuật ngữ sử dụng từ tháng 11/2026 là **Thu chi**, **Phiếu thu khách hàng** và **Chi trả chủ xe**.
@@ -119,3 +133,43 @@ Không còn quy trình hay lựa chọn xuất Word/DOCX. Nếu PDF hiển thị
 | Công nợ | `app/Modules/Other/Services/DebtReportService.php` |
 | Lợi nhuận và xuất PDF | `RestoredReportService`, `RestoredReportController`, `resources/views/reports/pdf.blade.php` |
 | Danh mục xe | `app/Modules/MasterData`, `src/modules/master-data/vehicle` |
+
+## 9. Bài code giao diện: nhấn mạnh khoản thu chi
+
+Frontend dùng Vue 3, TypeScript và Tailwind CSS. `class` định kiểu tĩnh; `:class` đổi kiểu theo trạng thái; `@click` xử lý bấm nút. Bài tập này chỉ làm nổi bật phần tóm tắt, không đổi số liệu thu chi.
+
+Mở `HALINHTRAVEL-CLIENT/src/modules/finance/FinancePage.vue` để tìm khu vực tóm tắt. Có thể thử mẫu rút gọn trong component thử nghiệm:
+
+```vue
+<template>
+  <section
+    class="rounded-xl border p-5 transition-colors"
+    :class="emphasized ? 'border-primary bg-primary/10' : 'border-border bg-card'"
+  >
+    <p class="text-sm text-muted-foreground">Tổng phiếu thu trong kỳ</p>
+    <p class="mt-1 text-2xl font-bold tabular-nums text-foreground">12.500.000 đ</p>
+    <button
+      class="mt-3 rounded-md bg-primary px-3 py-2 text-primary-foreground hover:bg-primary/90"
+      @click="emphasized = !emphasized"
+    >
+      {{ emphasized ? 'Bỏ nhấn mạnh' : 'Nhấn mạnh thẻ' }}
+    </button>
+  </section>
+</template>
+
+<script setup lang="ts">
+import { ref } from 'vue'
+
+const emphasized = ref(false)
+</script>
+```
+
+`ref(false)` tạo trạng thái; `{{ }}` chèn nội dung; `:class` chọn màu chữ/nền; các lớp `text-2xl`, `font-bold`, `rounded-xl` chỉnh cỡ chữ, độ đậm, góc bo. Thử đổi `bg-primary/10` thành `bg-amber-100`, `text-foreground` thành `text-primary`, hoặc `p-5` thành `p-3`. Trong code sản phẩm, ưu tiên token như `bg-card`, `text-muted-foreground`, `border-border`, `bg-primary` thay cho mã màu rải rác.
+
+Cú pháp CSS tương đương là `color: #1769c2; background-color: #e8f1fc; font-size: 14px;`. `color` đổi màu chữ, `background-color` đổi màu nền, `font-size` đổi cỡ chữ. Tailwind đóng gói các kiểu này thành lớp ngắn để tái sử dụng.
+
+### Lời dẫn 30 giây
+
+> “Danh mục và chuyến tạo ra dữ liệu nghiệp vụ; phiếu thu hoặc chi trả ghi nhận tiền đã thu/đã trả. Báo cáo lợi nhuận lấy chi phí đã phát sinh trên chuyến và chứng từ theo quy tắc tương ứng. Em đang đổi màu thẻ tóm tắt để chỉ ra khoản cần chú ý; thao tác này chỉ tác động giao diện.”
+
+Khi được hỏi một khoản có làm đổi lợi nhuận không, hãy lần về chuyến/chứng từ nguồn và service báo cáo; không kết luận chỉ dựa vào tên cột.
