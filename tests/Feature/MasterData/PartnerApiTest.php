@@ -32,9 +32,6 @@ class PartnerApiTest extends TestCase
             'code' => 'CLIENT-CODE-IS-IGNORED',
             'type' => 'transport_company',
             'name' => 'Ha Linh Transport',
-            'tax_code' => '0312345678',
-            'bank_name' => 'Vietcombank',
-            'bank_account' => '00123456789',
             'opening_balance' => '1250.50',
         ])->assertCreated();
 
@@ -61,11 +58,9 @@ class PartnerApiTest extends TestCase
 
         $this->actingAs($admin, 'api')->postJson('/api/master-data/partners', [
             'type' => 'invalid',
-            'email' => 'not-an-email',
         ])->assertUnprocessable()
             ->assertJsonPath('metadata.type.0', 'Giá trị của trường loại đối tác không hợp lệ.')
-            ->assertJsonPath('metadata.name.0', 'Trường tên đối tác là bắt buộc.')
-            ->assertJsonPath('metadata.email.0', 'Trường email phải là địa chỉ email hợp lệ.');
+            ->assertJsonPath('metadata.name.0', 'Trường tên đối tác là bắt buộc.');
     }
 
     public function test_partner_list_and_show_include_active_and_inactive_records_without_pagination(): void
@@ -87,21 +82,16 @@ class PartnerApiTest extends TestCase
             ->assertJsonPath('metadata.is_active', false);
     }
 
-    public function test_partner_can_clear_nullable_fields_and_be_deactivated_and_reactivated(): void
+    public function test_partner_can_be_updated_deactivated_and_reactivated(): void
     {
         $admin = $this->seededUser('admin');
         $partner = $this->createPartner('DT0001');
-        $partner->forceFill([
-            'bank_name' => 'Vietcombank',
-            'bank_account' => '00123456789',
-        ])->save();
 
         $this->actingAs($admin, 'api')->patchJson("/api/master-data/partners/{$partner->id}", [
-            'bank_account' => null,
+            'type' => 'vehicle_owner',
             'opening_balance' => '500.25',
         ])->assertOk()
-            ->assertJsonPath('metadata.bank_name', 'Vietcombank')
-            ->assertJsonPath('metadata.bank_account', null)
+            ->assertJsonPath('metadata.type', 'vehicle_owner')
             ->assertJsonPath('metadata.opening_balance', '500.25');
 
         $this->actingAs($admin, 'api')->deleteJson("/api/master-data/partners/{$partner->id}")
@@ -128,7 +118,6 @@ class PartnerApiTest extends TestCase
             'code' => $code,
             'type' => 'transport_company',
             'name' => $code,
-            'tax_code' => '0312345678',
             'is_active' => $isActive,
         ]);
     }
