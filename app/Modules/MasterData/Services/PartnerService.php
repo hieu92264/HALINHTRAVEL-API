@@ -40,6 +40,7 @@ class PartnerService implements PartnerServiceInterface
         return [
             'id' => $partner->id,
             'code' => $partner->code,
+            'type' => $partner->type?->value,
             'name' => $partner->name,
             'phone' => $partner->phone,
             'cccd' => $partner->cccd,
@@ -59,7 +60,6 @@ class PartnerService implements PartnerServiceInterface
         return DB::transaction(function () use ($data): array {
             $partner = Partner::create([
                 ...$data->toArray(),
-                'type' => PartnerTypeEnum::VEHICLE_OWNER->value,
                 'code' => $this->nextCode(),
             ]);
 
@@ -69,9 +69,7 @@ class PartnerService implements PartnerServiceInterface
 
     public function update(Partner $partner, UpdatePartnerData $data): array
     {
-        $changes = $data->toArray();
-        unset($changes['type'], $changes['email'], $changes['tax_code'], $changes['bank_name'], $changes['bank_account']);
-        $partner->fill($changes)->save();
+        $partner->fill($data->toArray())->save();
 
         return $this->partner($partner->fresh());
     }
